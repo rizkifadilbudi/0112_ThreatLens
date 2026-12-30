@@ -53,8 +53,14 @@ class WatchlistViewModel(private val repository: ThreatLensRepository) : ViewMod
         statusAktif: Boolean,
         idReport: Int? = null
     ) {
-        if (indikator.isBlank() || jenis.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Indikator ancaman dan jenis indikator wajib diisi.") }
+        val cleanInd = indikator.trim()
+        val cleanJenis = jenis.trim()
+        if (cleanInd.length !in 3..255) {
+            _uiState.update { it.copy(errorMessage = "Indikator ancaman harus 3 sampai 255 karakter.") }
+            return
+        }
+        if (cleanJenis.length !in 2..50) {
+            _uiState.update { it.copy(errorMessage = "Jenis indikator harus 2 sampai 50 karakter.") }
             return
         }
         viewModelScope.launch {
@@ -83,8 +89,14 @@ class WatchlistViewModel(private val repository: ThreatLensRepository) : ViewMod
         tingkatBahaya: String,
         statusAktif: Boolean
     ) {
-        if (indikator.isBlank() || jenis.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Indikator ancaman dan jenis indikator wajib diisi.") }
+        val cleanInd = indikator.trim()
+        val cleanJenis = jenis.trim()
+        if (cleanInd.length !in 3..255) {
+            _uiState.update { it.copy(errorMessage = "Indikator ancaman harus 3 sampai 255 karakter.") }
+            return
+        }
+        if (cleanJenis.length !in 2..50) {
+            _uiState.update { it.copy(errorMessage = "Jenis indikator harus 2 sampai 50 karakter.") }
             return
         }
         viewModelScope.launch {

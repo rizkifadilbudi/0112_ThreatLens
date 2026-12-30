@@ -7,25 +7,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.example.threatlens.ui.theme.CyberNavyDark
-import com.example.threatlens.ui.theme.CyberNavyPrimary
+import com.example.threatlens.ui.components.FieldCounterText
+import com.example.threatlens.ui.components.HairlineDivider
+import com.example.threatlens.ui.components.InputLimits
+import com.example.threatlens.ui.components.SectionEyebrow
+import com.example.threatlens.ui.components.ThreatLensBrandMark
+import com.example.threatlens.ui.theme.*
 import com.example.threatlens.viewmodel.AuthViewModel
 
 @Composable
@@ -51,131 +50,162 @@ fun LoginScreen(
         }
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
+    Scaffold(
+        containerColor = SurfaceCanvas,
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
         ) {
-            // Cyber Navy Header
-            Box(
+            // Left-aligned editorial brand header (flat ink, zero generic gradients)
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(listOf(CyberNavyDark, CyberNavyPrimary))
-                    )
-                    .padding(horizontal = 24.dp, vertical = 48.dp),
-                contentAlignment = Alignment.Center
+                    .background(SurfacePaper)
+                    .padding(horizontal = 24.dp, vertical = 32.dp)
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(
-                        imageVector = Icons.Default.Security,
-                        contentDescription = "ThreatLens Logo",
-                        tint = Color.White,
-                        modifier = Modifier.size(64.dp)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = "ThreatLens",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    Text(
-                        text = "Pelaporan & Pemantauan Ancaman Siber",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.85f)
-                    )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    ThreatLensBrandMark(size = 34.dp, tint = TextPrimary, accent = BrandIndigo)
+                    Column {
+                        Text(
+                            text = "ThreatLens",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
+                        SectionEyebrow(text = "CYBER THREAT INTELLIGENCE")
+                    }
                 }
+
+                Spacer(modifier = Modifier.height(28.dp))
+
+                Text(
+                    text = "Masuk ke Sistem",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = TextPrimary
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Autentikasi akun User atau Admin untuk melaporkan dan memverifikasi indikator ancaman siber.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
             }
 
-            // Form Card
-            Card(
+            HairlineDivider()
+
+            // Flat structured form
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp),
-                shape = RoundedCornerShape(16.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Text(
-                        text = "Masuk ke Akun",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "Gunakan akun User atau Admin Anda untuk melanjutkan.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SectionEyebrow(text = "ALAMAT EMAIL")
                     OutlinedTextField(
                         value = email,
-                        onValueChange = { email = it },
-                        label = { Text("Email") },
-                        leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
+                        onValueChange = { if (it.length <= InputLimits.MAX_EMAIL) email = it },
+                        placeholder = { Text("nama@domain.com", color = TextMuted) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         singleLine = true,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = TextPrimary,
+                            unfocusedTextColor = TextPrimary,
+                            focusedContainerColor = SurfaceSubtle,
+                            unfocusedContainerColor = SurfaceSubtle,
+                            focusedBorderColor = BrandIndigo,
+                            unfocusedBorderColor = OutlineSlate,
+                            cursorColor = BrandIndigo
+                        ),
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
 
-                    Spacer(modifier = Modifier.height(12.dp))
-
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SectionEyebrow(text = "KATA SANDI")
                     OutlinedTextField(
                         value = password,
-                        onValueChange = { password = it },
-                        label = { Text("Password") },
-                        leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                        onValueChange = { if (it.length <= InputLimits.MAX_PASSWORD) password = it },
+                        placeholder = { Text("Masukkan password", color = TextMuted) },
                         trailingIcon = {
                             IconButton(onClick = { passwordVisible = !passwordVisible }) {
                                 Icon(
                                     imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                    contentDescription = "Toggle password"
+                                    contentDescription = "Toggle password",
+                                    tint = TextMuted
                                 )
                             }
                         },
                         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         singleLine = true,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = TextPrimary,
+                            unfocusedTextColor = TextPrimary,
+                            focusedContainerColor = SurfaceSubtle,
+                            unfocusedContainerColor = SurfaceSubtle,
+                            focusedBorderColor = BrandIndigo,
+                            unfocusedBorderColor = OutlineSlate,
+                            cursorColor = BrandIndigo
+                        ),
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
-                    Button(
-                        onClick = { authViewModel.login(email, password) },
-                        enabled = !uiState.isLoading,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        if (uiState.isLoading) {
-                            CircularProgressIndicator(
-                                color = Color.White,
-                                modifier = Modifier.size(22.dp),
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Text("Masuk", fontWeight = FontWeight.Bold)
-                        }
+                Button(
+                    onClick = { authViewModel.login(email, password) },
+                    enabled = !uiState.isLoading,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = BrandIndigo, contentColor = Color.White),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                ) {
+                    if (uiState.isLoading) {
+                        CircularProgressIndicator(
+                            color = Color.White,
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text("Masuk", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                HairlineDivider(modifier = Modifier.padding(vertical = 8.dp))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Belum memiliki akun pelapor?",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                    TextButton(
+                        onClick = onNavigateToRegister,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                     ) {
-                        Text("Belum punya akun?", style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = onNavigateToRegister) {
-                            Text("Daftar Sekarang", fontWeight = FontWeight.Bold)
-                        }
+                        Text(
+                            text = "Daftar Akun",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = CyberNavyPrimary
+                        )
                     }
                 }
             }
@@ -210,137 +240,184 @@ fun RegisterScreen(
         }
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
+    Scaffold(
+        containerColor = SurfaceCanvas,
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
         ) {
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(CyberNavyDark, CyberNavyPrimary)))
-                    .padding(horizontal = 24.dp, vertical = 36.dp),
-                contentAlignment = Alignment.Center
+                    .background(SurfacePaper)
+                    .padding(horizontal = 24.dp, vertical = 28.dp)
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(
-                        imageVector = Icons.Default.Security,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(48.dp)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Daftar Akun ThreatLens",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    Text(
-                        text = "Bergabung untuk melaporkan & memantau ancaman siber",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.85f)
-                    )
-                }
+                SectionEyebrow(text = "PENDAFTARAN AKUN BARU")
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Buat Akun ThreatLens",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = TextPrimary
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Akun baru otomatis terdaftar sebagai pelapor masyarakat (User).",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary
+                )
             }
 
-            Card(
+            HairlineDivider()
+
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp),
-                shape = RoundedCornerShape(16.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
+                val fieldColors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = TextPrimary,
+                    unfocusedTextColor = TextPrimary,
+                    focusedContainerColor = SurfaceSubtle,
+                    unfocusedContainerColor = SurfaceSubtle,
+                    focusedBorderColor = BrandIndigo,
+                    unfocusedBorderColor = OutlineSlate,
+                    cursorColor = BrandIndigo
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SectionEyebrow(text = "NAMA LENGKAP")
                     OutlinedTextField(
                         value = nama,
-                        onValueChange = { nama = it },
-                        label = { Text("Nama Lengkap") },
-                        leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
+                        onValueChange = { if (it.length <= InputLimits.MAX_NAME) nama = it },
+                        placeholder = { Text("Nama lengkap Anda", color = TextMuted) },
+                        isError = nama.isNotEmpty() && nama.trim().length < InputLimits.MIN_NAME,
+                        supportingText = {
+                            FieldCounterText(
+                                current = nama.length,
+                                max = InputLimits.MAX_NAME,
+                                error = if (nama.isNotEmpty() && nama.trim().length < InputLimits.MIN_NAME) "Minimal ${InputLimits.MIN_NAME} karakter" else null
+                            )
+                        },
                         singleLine = true,
+                        shape = RoundedCornerShape(6.dp),
+                        colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
 
-                    Spacer(modifier = Modifier.height(12.dp))
-
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SectionEyebrow(text = "ALAMAT EMAIL")
                     OutlinedTextField(
                         value = email,
-                        onValueChange = { email = it },
-                        label = { Text("Email") },
-                        leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
+                        onValueChange = { if (it.length <= InputLimits.MAX_EMAIL) email = it },
+                        placeholder = { Text("nama@domain.com", color = TextMuted) },
+                        supportingText = { FieldCounterText(current = email.length, max = InputLimits.MAX_EMAIL) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         singleLine = true,
+                        shape = RoundedCornerShape(6.dp),
+                        colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
 
-                    Spacer(modifier = Modifier.height(12.dp))
-
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SectionEyebrow(text = "KATA SANDI (8–64 KARAKTER)")
                     OutlinedTextField(
                         value = password,
-                        onValueChange = { password = it },
-                        label = { Text("Password (min. 8 karakter)") },
-                        leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                        onValueChange = { if (it.length <= InputLimits.MAX_PASSWORD) password = it },
+                        placeholder = { Text("Minimal 8 karakter", color = TextMuted) },
+                        isError = password.isNotEmpty() && password.length < InputLimits.MIN_PASSWORD,
+                        supportingText = {
+                            FieldCounterText(
+                                current = password.length,
+                                max = InputLimits.MAX_PASSWORD,
+                                error = if (password.isNotEmpty() && password.length < InputLimits.MIN_PASSWORD) "Minimal ${InputLimits.MIN_PASSWORD} karakter" else null
+                            )
+                        },
                         trailingIcon = {
                             IconButton(onClick = { passwordVisible = !passwordVisible }) {
                                 Icon(
                                     imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                    contentDescription = "Toggle password"
+                                    contentDescription = "Toggle password",
+                                    tint = TextMuted
                                 )
                             }
                         },
                         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         singleLine = true,
+                        shape = RoundedCornerShape(6.dp),
+                        colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
 
-                    Spacer(modifier = Modifier.height(12.dp))
-
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SectionEyebrow(text = "KONFIRMASI KATA SANDI")
                     OutlinedTextField(
                         value = confirmPassword,
-                        onValueChange = { confirmPassword = it },
-                        label = { Text("Konfirmasi Password") },
-                        leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                        onValueChange = { if (it.length <= InputLimits.MAX_PASSWORD) confirmPassword = it },
+                        placeholder = { Text("Ulangi kata sandi", color = TextMuted) },
+                        isError = confirmPassword.isNotEmpty() && confirmPassword != password,
+                        supportingText = {
+                            if (confirmPassword.isNotEmpty() && confirmPassword != password) {
+                                Text("Konfirmasi password tidak cocok", color = StatusRejected, style = MaterialTheme.typography.bodySmall)
+                            }
+                        },
                         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         singleLine = true,
+                        shape = RoundedCornerShape(6.dp),
+                        colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
 
-                    Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
-                    Button(
-                        onClick = { authViewModel.register(nama, email, password, confirmPassword) },
-                        enabled = !uiState.isLoading,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        if (uiState.isLoading) {
-                            CircularProgressIndicator(
-                                color = Color.White,
-                                modifier = Modifier.size(22.dp),
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Text("Daftar", fontWeight = FontWeight.Bold)
-                        }
+                Button(
+                    onClick = { authViewModel.register(nama, email, password, confirmPassword) },
+                    enabled = !uiState.isLoading,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = BrandIndigo, contentColor = Color.White),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                ) {
+                    if (uiState.isLoading) {
+                        CircularProgressIndicator(
+                            color = Color.White,
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text("Daftar", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                     }
+                }
 
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("Sudah punya akun?", style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = onNavigateBackToLogin) {
-                            Text("Masuk", fontWeight = FontWeight.Bold)
-                        }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Sudah memiliki akun?",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                    TextButton(onClick = onNavigateBackToLogin) {
+                        Text(
+                            text = "Kembali ke Login",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = CyberNavyPrimary
+                        )
                     }
                 }
             }

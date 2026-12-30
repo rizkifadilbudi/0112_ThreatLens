@@ -1,29 +1,29 @@
 package com.example.threatlens.ui.screens.master
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.threatlens.model.ReportNote
 import com.example.threatlens.model.ThreatCategory
 import com.example.threatlens.model.User
-import com.example.threatlens.ui.components.ConfirmActionDialog
-import com.example.threatlens.ui.components.EmptyStateView
-import com.example.threatlens.ui.components.SearchBarField
-import com.example.threatlens.ui.components.StatusBadge
+import com.example.threatlens.ui.components.*
 import com.example.threatlens.ui.screens.reports.NoteFormDialog
-import com.example.threatlens.ui.theme.CyberNavyPrimary
-import com.example.threatlens.ui.theme.StatusRejected
-import com.example.threatlens.ui.theme.TextSecondary
+import com.example.threatlens.ui.theme.*
 import com.example.threatlens.viewmodel.MasterViewModel
 import com.example.threatlens.viewmodel.ReportViewModel
 
@@ -84,8 +84,50 @@ fun MasterManageScreen(
     }
 
     Scaffold(
+        containerColor = SurfaceCanvas,
         topBar = {
-            TopAppBar(title = { Text("Kelola Master Data", fontWeight = FontWeight.Bold) })
+            Column(modifier = Modifier.background(SurfacePaper)) {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePaper),
+                    title = {
+                        Text(
+                            text = "Kelola Master Data",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = TextPrimary,
+                            maxLines = 1
+                        )
+                    }
+                )
+                TabRow(
+                    selectedTabIndex = selectedTab,
+                    containerColor = SurfacePaper,
+                    contentColor = TextPrimary,
+                    indicator = { tabPositions ->
+                        TabRowDefaults.SecondaryIndicator(
+                            modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
+                            height = 2.dp,
+                            color = BrandIndigo
+                        )
+                    },
+                    divider = { HairlineDivider() }
+                ) {
+                    tabs.forEachIndexed { idx, label ->
+                        Tab(
+                            selected = selectedTab == idx,
+                            onClick = { selectedTab = idx },
+                            selectedContentColor = TextPrimary,
+                            unselectedContentColor = TextMuted,
+                            text = {
+                                Text(
+                                    label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = if (selectedTab == idx) FontWeight.SemiBold else FontWeight.Normal
+                                )
+                            }
+                        )
+                    }
+                }
+            }
         },
         floatingActionButton = {
             if (selectedTab == 0 || selectedTab == 1) {
@@ -93,9 +135,12 @@ fun MasterManageScreen(
                     onClick = {
                         if (selectedTab == 0) showAddCategory = true else showAddUser = true
                     },
-                    containerColor = CyberNavyPrimary
+                    shape = RoundedCornerShape(8.dp),
+                    containerColor = BrandIndigo,
+                    contentColor = Color.White,
+                    elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 2.dp)
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Tambah", tint = MaterialTheme.colorScheme.onPrimary)
+                    Icon(Icons.Default.Add, contentDescription = "Tambah")
                 }
             }
         },
@@ -106,21 +151,14 @@ fun MasterManageScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            TabRow(selectedTabIndex = selectedTab) {
-                tabs.forEachIndexed { idx, label ->
-                    Tab(
-                        selected = selectedTab == idx,
-                        onClick = { selectedTab = idx },
-                        text = { Text(label, fontWeight = FontWeight.SemiBold) }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
             when (selectedTab) {
                 0 -> {
-                    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(SurfacePaper)
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
                         SearchBarField(
                             query = catSearch,
                             onQueryChange = {
@@ -129,44 +167,48 @@ fun MasterManageScreen(
                             },
                             placeholder = "Cari kategori ancaman..."
                         )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        if (masterState.categories.isEmpty()) {
-                            EmptyStateView(message = "Kategori tidak ditemukan.")
-                        } else {
-                            LazyColumn(
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                                contentPadding = PaddingValues(bottom = 80.dp)
-                            ) {
-                                items(masterState.categories, key = { it.idCategory }) { cat ->
-                                    Card(shape = RoundedCornerShape(12.dp), elevation = CardDefaults.cardElevation(2.dp)) {
-                                        Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Text(cat.namaKategori, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                                                StatusBadge(label = cat.tingkatRisiko)
-                                            }
-                                            if (!cat.deskripsi.isNullOrBlank()) {
-                                                Spacer(modifier = Modifier.height(4.dp))
-                                                Text(cat.deskripsi, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                                            }
-                                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                                TextButton(onClick = { editingCategory = cat }) { Text("Edit") }
-                                                TextButton(onClick = { deletingCategory = cat }) {
-                                                    Text("Hapus", color = StatusRejected)
-                                                }
-                                            }
-                                        }
+                    }
+                    HairlineDivider()
+                    if (masterState.categories.isEmpty()) {
+                        EmptyStateView(code = "NO_CATEGORIES", message = "Kategori tidak ditemukan.")
+                    } else {
+                        LazyColumn(contentPadding = PaddingValues(bottom = 84.dp)) {
+                            items(masterState.categories, key = { it.idCategory }) { cat ->
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(SurfacePaper)
+                                        .padding(horizontal = 20.dp, vertical = 14.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(cat.namaKategori, style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                                        StatusBadge(label = cat.tingkatRisiko)
+                                    }
+                                    if (!cat.deskripsi.isNullOrBlank()) {
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(cat.deskripsi, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                    }
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                        TextButton(onClick = { editingCategory = cat }) { Text("Edit", color = CyberNavyPrimary) }
+                                        TextButton(onClick = { deletingCategory = cat }) { Text("Hapus", color = StatusRejected) }
                                     }
                                 }
+                                HairlineDivider()
                             }
                         }
                     }
                 }
                 1 -> {
-                    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(SurfacePaper)
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
                         SearchBarField(
                             query = userSearch,
                             onQueryChange = {
@@ -175,41 +217,51 @@ fun MasterManageScreen(
                             },
                             placeholder = "Cari nama atau email pengguna..."
                         )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        if (masterState.users.isEmpty()) {
-                            EmptyStateView(message = "Pengguna tidak ditemukan.")
-                        } else {
-                            LazyColumn(
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                                contentPadding = PaddingValues(bottom = 80.dp)
-                            ) {
-                                items(masterState.users, key = { it.idUser }) { user ->
-                                    Card(shape = RoundedCornerShape(12.dp), elevation = CardDefaults.cardElevation(2.dp)) {
-                                        Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Text(user.nama, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                                                StatusBadge(label = user.role)
-                                            }
-                                            Text(user.email, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                                TextButton(onClick = { editingUser = user }) { Text("Edit") }
-                                                TextButton(onClick = { deletingUser = user }) {
-                                                    Text("Hapus", color = StatusRejected)
-                                                }
-                                            }
-                                        }
+                    }
+                    HairlineDivider()
+                    if (masterState.users.isEmpty()) {
+                        EmptyStateView(code = "NO_USERS", message = "Pengguna tidak ditemukan.")
+                    } else {
+                        LazyColumn(contentPadding = PaddingValues(bottom = 84.dp)) {
+                            items(masterState.users, key = { it.idUser }) { user ->
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(SurfacePaper)
+                                        .padding(horizontal = 20.dp, vertical = 14.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(user.nama, style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                                        StatusBadge(label = user.role)
+                                    }
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        user.email,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontFamily = MonoFontFamily,
+                                        color = TextSecondary
+                                    )
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                        TextButton(onClick = { editingUser = user }) { Text("Edit", color = CyberNavyPrimary) }
+                                        TextButton(onClick = { deletingUser = user }) { Text("Hapus", color = StatusRejected) }
                                     }
                                 }
+                                HairlineDivider()
                             }
                         }
                     }
                 }
                 2 -> {
-                    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(SurfacePaper)
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
                         SearchBarField(
                             query = noteSearch,
                             onQueryChange = {
@@ -218,45 +270,47 @@ fun MasterManageScreen(
                             },
                             placeholder = "Cari keterangan, judul, atau target..."
                         )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        if (reportState.notesHistory.isEmpty()) {
-                            EmptyStateView(message = "Riwayat keterangan tidak ditemukan.")
-                        } else {
-                            LazyColumn(
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                                contentPadding = PaddingValues(bottom = 24.dp)
-                            ) {
-                                items(reportState.notesHistory, key = { it.idNote }) { note ->
-                                    Card(shape = RoundedCornerShape(12.dp), elevation = CardDefaults.cardElevation(2.dp)) {
-                                        Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Text(
-                                                    text = note.reportJudul ?: "Laporan #${note.idReport}",
-                                                    fontWeight = FontWeight.Bold,
-                                                    modifier = Modifier.weight(1f)
-                                                )
-                                                StatusBadge(label = note.keputusan)
-                                            }
-                                            Spacer(modifier = Modifier.height(4.dp))
-                                            Text(note.keterangan, style = MaterialTheme.typography.bodyMedium)
-                                            Text(
-                                                text = "Admin: ${note.adminNama ?: "-"}",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = TextSecondary
-                                            )
-                                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                                TextButton(onClick = { editingNote = note }) { Text("Edit") }
-                                                TextButton(onClick = { deletingNote = note }) {
-                                                    Text("Hapus", color = StatusRejected)
-                                                }
-                                            }
-                                        }
+                    }
+                    HairlineDivider()
+                    if (reportState.notesHistory.isEmpty()) {
+                        EmptyStateView(code = "NO_NOTES", message = "Riwayat keterangan tidak ditemukan.")
+                    } else {
+                        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+                            items(reportState.notesHistory, key = { it.idNote }) { note ->
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(SurfacePaper)
+                                        .padding(horizontal = 20.dp, vertical = 14.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = note.reportJudul ?: "CASE #${note.idReport}",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = TextPrimary,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        StatusBadge(label = note.keputusan)
+                                    }
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text(note.keterangan, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Admin: ${note.adminNama ?: "-"}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = TextMuted
+                                    )
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                        TextButton(onClick = { editingNote = note }) { Text("Edit", color = CyberNavyPrimary) }
+                                        TextButton(onClick = { deletingNote = note }) { Text("Hapus", color = StatusRejected) }
                                     }
                                 }
+                                HairlineDivider()
                             }
                         }
                     }
@@ -377,22 +431,28 @@ private fun CategoryFormDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title, fontWeight = FontWeight.Bold) },
+        shape = RoundedCornerShape(8.dp),
+        containerColor = SurfacePaper,
+        title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(value = nama, onValueChange = { nama = it }, label = { Text("Nama Kategori *") }, singleLine = true)
-                OutlinedTextField(value = deskripsi, onValueChange = { deskripsi = it }, label = { Text("Deskripsi") }, minLines = 2)
+                OutlinedTextField(value = nama, onValueChange = { if (it.length <= InputLimits.MAX_CATEGORY_NAME) nama = it }, label = { Text("Nama Kategori *") }, supportingText = { FieldCounterText(nama.length, InputLimits.MAX_CATEGORY_NAME) }, singleLine = true, shape = RoundedCornerShape(6.dp))
+                OutlinedTextField(value = deskripsi, onValueChange = { if (it.length <= InputLimits.MAX_CATEGORY_DESC) deskripsi = it }, label = { Text("Deskripsi") }, supportingText = { FieldCounterText(deskripsi.length, InputLimits.MAX_CATEGORY_DESC) }, minLines = 2, shape = RoundedCornerShape(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("rendah", "sedang", "tinggi").forEach { r ->
-                        FilterChip(selected = risiko == r, onClick = { risiko = r }, label = { Text(r) })
+                        SharpFilterTab(label = r.uppercase(), selected = risiko == r, onClick = { risiko = r })
                     }
                 }
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(nama, deskripsi, risiko) }) { Text("Simpan") }
+            Button(
+                onClick = { onSave(nama, deskripsi, risiko) },
+                shape = RoundedCornerShape(6.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = BrandIndigo)
+            ) { Text("Simpan") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Batal") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Batal", color = TextSecondary) } }
     )
 }
 
@@ -410,28 +470,36 @@ private fun UserFormDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title, fontWeight = FontWeight.Bold) },
+        shape = RoundedCornerShape(8.dp),
+        containerColor = SurfacePaper,
+        title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(value = nama, onValueChange = { nama = it }, label = { Text("Nama *") }, singleLine = true)
-                OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("Email *") }, singleLine = true)
+                OutlinedTextField(value = nama, onValueChange = { if (it.length <= InputLimits.MAX_NAME) nama = it }, label = { Text("Nama *") }, supportingText = { FieldCounterText(nama.length, InputLimits.MAX_NAME) }, singleLine = true, shape = RoundedCornerShape(6.dp))
+                OutlinedTextField(value = email, onValueChange = { if (it.length <= InputLimits.MAX_EMAIL) email = it }, label = { Text("Email *") }, supportingText = { FieldCounterText(email.length, InputLimits.MAX_EMAIL) }, singleLine = true, shape = RoundedCornerShape(6.dp))
                 OutlinedTextField(
                     value = password,
-                    onValueChange = { password = it },
-                    label = { Text(if (initial == null) "Password (min. 8) *" else "Password Baru (opsional)") },
-                    singleLine = true
+                    onValueChange = { if (it.length <= InputLimits.MAX_PASSWORD) password = it },
+                    label = { Text(if (initial == null) "Password (8–64) *" else "Password Baru (opsional)") },
+                    supportingText = { FieldCounterText(password.length, InputLimits.MAX_PASSWORD) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(6.dp)
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("user", "admin").forEach { r ->
-                        FilterChip(selected = role == r, onClick = { role = r }, label = { Text(r.uppercase()) })
+                        SharpFilterTab(label = r.uppercase(), selected = role == r, onClick = { role = r })
                     }
                 }
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(nama, email, password, role) }) { Text("Simpan") }
+            Button(
+                onClick = { onSave(nama, email, password, role) },
+                shape = RoundedCornerShape(6.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = BrandIndigo)
+            ) { Text("Simpan") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Batal") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Batal", color = TextSecondary) } }
     )
 }
 
@@ -450,88 +518,115 @@ fun NotesHistoryScreen(
     }
 
     Scaffold(
+        containerColor = SurfaceCanvas,
         topBar = {
-            TopAppBar(
-                title = { Text("Riwayat Keterangan Verifikasi", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+            Column(modifier = Modifier.background(SurfacePaper)) {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePaper),
+                    title = {
+                        Text(
+                            text = "Riwayat Keterangan",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = TextPrimary,
+                            maxLines = 1
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onNavigateBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali", tint = TextPrimary)
+                        }
                     }
-                }
-            )
+                )
+                HairlineDivider()
+            }
         }
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp)
         ) {
-            SearchBarField(
-                query = searchText,
-                onQueryChange = {
-                    searchText = it
-                    reportViewModel.loadNotesHistory(it, decisionFilter)
-                },
-                placeholder = "Cari keterangan, judul laporan, atau target..."
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(null to "Semua", "approved" to "Approved", "rejected" to "Rejected", "edited" to "Edited").forEach { (v, l) ->
-                    FilterChip(
-                        selected = decisionFilter == v,
-                        onClick = {
-                            decisionFilter = v
-                            reportViewModel.loadNotesHistory(searchText, v)
-                        },
-                        label = { Text(l) }
-                    )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(SurfacePaper)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                SearchBarField(
+                    query = searchText,
+                    onQueryChange = {
+                        searchText = it
+                        reportViewModel.loadNotesHistory(it, decisionFilter)
+                    },
+                    placeholder = "Cari keterangan, judul laporan, atau target..."
+                )
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf(
+                        null to "Semua",
+                        "approved" to "Approved",
+                        "rejected" to "Rejected",
+                        "edited" to "Edited"
+                    ).forEach { (v, l) ->
+                        SharpFilterTab(
+                            label = l,
+                            selected = decisionFilter == v,
+                            onClick = {
+                                decisionFilter = v
+                                reportViewModel.loadNotesHistory(searchText, v)
+                            }
+                        )
+                    }
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            HairlineDivider()
+
             if (uiState.isLoading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(strokeWidth = 2.dp, color = BrandIndigo)
                 }
             } else if (uiState.notesHistory.isEmpty()) {
-                EmptyStateView(message = "Belum ada riwayat keterangan verifikasi.")
+                EmptyStateView(code = "NO_AUDIT_LOG", message = "Belum ada riwayat keterangan verifikasi.")
             } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(bottom = 24.dp)
-                ) {
+                LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                     items(uiState.notesHistory, key = { it.idNote }) { note ->
-                        Card(shape = RoundedCornerShape(12.dp), elevation = CardDefaults.cardElevation(2.dp)) {
-                            Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = note.reportJudul ?: "Laporan #${note.idReport}",
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    StatusBadge(label = note.keputusan)
-                                }
-                                if (!note.reportTarget.isNullOrBlank()) {
-                                    Text(
-                                        text = "Target: ${note.reportTarget}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = CyberNavyPrimary
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(note.keterangan, style = MaterialTheme.typography.bodyMedium)
-                                Spacer(modifier = Modifier.height(4.dp))
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(SurfacePaper)
+                                .padding(horizontal = 20.dp, vertical = 14.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Text(
-                                    text = "Diverifikasi oleh: ${note.adminNama ?: "Admin"}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = TextSecondary
+                                    text = note.reportJudul ?: "CASE #${note.idReport}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = TextPrimary,
+                                    modifier = Modifier.weight(1f)
                                 )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                StatusBadge(label = note.keputusan)
                             }
+                            if (!note.reportTarget.isNullOrBlank()) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                IndicatorCodeLine(text = note.reportTarget)
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(note.keterangan, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Diverifikasi oleh: ${note.adminNama ?: "Admin"}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextMuted
+                            )
                         }
+                        HairlineDivider()
                     }
                 }
             }

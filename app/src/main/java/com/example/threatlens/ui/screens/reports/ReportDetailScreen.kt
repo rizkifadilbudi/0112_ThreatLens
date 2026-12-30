@@ -1,12 +1,17 @@
 package com.example.threatlens.ui.screens.reports
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,8 +25,7 @@ import com.example.threatlens.data.remote.RetrofitClient
 import com.example.threatlens.model.ReportDetail
 import com.example.threatlens.model.ReportNote
 import com.example.threatlens.model.ThreatCategory
-import com.example.threatlens.ui.components.ConfirmActionDialog
-import com.example.threatlens.ui.components.StatusBadge
+import com.example.threatlens.ui.components.*
 import com.example.threatlens.ui.theme.*
 import com.example.threatlens.viewmodel.MasterViewModel
 import com.example.threatlens.viewmodel.ReportViewModel
@@ -39,7 +43,7 @@ fun ReportDetailScreen(
     val masterState by masterViewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var showModerateDialog by remember { mutableStateOf<String?>(null) } // "approved" or "rejected"
+    var showModerateDialog by remember { mutableStateOf<String?>(null) }
     var showEditReportDialog by remember { mutableStateOf(false) }
     var showDeleteReportDialog by remember { mutableStateOf(false) }
     var showAddNoteDialog by remember { mutableStateOf(false) }
@@ -72,35 +76,47 @@ fun ReportDetailScreen(
     val report = uiState.selectedReport
 
     Scaffold(
+        containerColor = SurfaceCanvas,
         topBar = {
-            TopAppBar(
-                title = { Text("Detail Laporan #$reportId", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
-                    }
-                },
-                actions = {
-                    if (isAdmin && report != null) {
-                        IconButton(onClick = { showEditReportDialog = true }) {
-                            Icon(Icons.Default.Edit, contentDescription = "Edit Laporan")
+            Column(modifier = Modifier.background(SurfacePaper)) {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePaper),
+                    title = {
+                        Text(
+                            text = "Detail Laporan #$reportId",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = TextPrimary,
+                            maxLines = 1
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onNavigateBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali", tint = TextPrimary)
                         }
-                        IconButton(onClick = { showDeleteReportDialog = true }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Hapus Laporan", tint = StatusRejected)
+                    },
+                    actions = {
+                        if (isAdmin && report != null) {
+                            IconButton(onClick = { showEditReportDialog = true }) {
+                                Icon(Icons.Default.Edit, contentDescription = "Edit Laporan", tint = TextPrimary)
+                            }
+                            IconButton(onClick = { showDeleteReportDialog = true }) {
+                                Icon(Icons.Default.Delete, contentDescription = "Hapus Laporan", tint = StatusRejected)
+                            }
                         }
                     }
-                }
-            )
+                )
+                HairlineDivider()
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         if (uiState.isLoading && report == null) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(strokeWidth = 2.dp, color = BrandIndigo)
             }
         } else if (report == null) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("Laporan tidak ditemukan.")
+                EmptyStateView(code = "CASE_NOT_FOUND", message = "Laporan tidak ditemukan.")
             }
         } else {
             Column(
@@ -108,189 +124,200 @@ fun ReportDetailScreen(
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Header card
-                Card(shape = RoundedCornerShape(14.dp), elevation = CardDefaults.cardElevation(2.dp)) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = report.namaKategori ?: "Kategori",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = CyberNavyPrimary,
-                                fontWeight = FontWeight.Bold
-                            )
-                            StatusBadge(label = report.status)
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = report.judul,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "Target Ancaman:",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = TextSecondary
-                        )
-                        Text(
-                            text = report.targetAncaman,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "Pelapor: ${report.pelaporNama ?: "-"} (${report.pelaporEmail ?: "-"})",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        HorizontalDivider()
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Text(
-                            text = "Deskripsi & Kronologi",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(text = report.deskripsi, style = MaterialTheme.typography.bodyMedium)
+                // Incident Dossier Header (flat paper surface)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(SurfacePaper)
+                        .padding(20.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        SectionEyebrow(text = report.namaKategori ?: "KATEGORI", color = CyberNavyPrimary)
+                        StatusBadge(label = report.status)
                     }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = report.judul,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = TextPrimary
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    SectionEyebrow(text = "TARGET ANCAMAN")
+                    Spacer(modifier = Modifier.height(4.dp))
+                    IndicatorCodeLine(text = report.targetAncaman)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = "Pelapor: ${report.pelaporNama ?: "-"} (${report.pelaporEmail ?: "-"})",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
                 }
+
+                HairlineDivider()
+
+                // Description Section
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(SurfacePaper)
+                        .padding(20.dp)
+                ) {
+                    SectionEyebrow(text = "KRONOLOGI & DESKRIPSI")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = report.deskripsi,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextPrimary
+                    )
+                }
+
+                HairlineDivider()
 
                 // Evidence Image
                 val mediaUrl = RetrofitClient.buildMediaUrl(report.buktiFilePath)
                 if (mediaUrl != null) {
-                    Card(shape = RoundedCornerShape(14.dp)) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(
-                                text = "Lampiran Bukti",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            AsyncImage(
-                                model = mediaUrl,
-                                contentDescription = "Bukti Laporan",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(220.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                            )
-                        }
-                    }
-                }
-
-                // Save Local Summary (SRS REQ-LAP-07)
-                OutlinedButton(
-                    onClick = { reportViewModel.saveReportLocally(report) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Icon(Icons.Default.Download, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Simpan Ringkasan Lokal")
-                }
-
-                // Admin Moderation Actions (SRS REQ-LAP-05)
-                if (isAdmin) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(SurfacePaper)
+                            .padding(20.dp)
                     ) {
-                        Button(
-                            onClick = { showModerateDialog = "approved" },
-                            colors = ButtonDefaults.buttonColors(containerColor = StatusApproved),
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp)
+                        SectionEyebrow(text = "LAMPIRAN BUKTI")
+                        Spacer(modifier = Modifier.height(10.dp))
+                        AsyncImage(
+                            model = mediaUrl,
+                            contentDescription = "Bukti Laporan",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(220.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .border(1.dp, HairlineBorder, RoundedCornerShape(6.dp))
+                        )
+                    }
+                    HairlineDivider()
+                }
+
+                // Actions Bar (Local Export + Admin Moderation)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (isAdmin) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Icon(Icons.Default.Check, contentDescription = null)
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Approve")
+                            Button(
+                                onClick = { showModerateDialog = "approved" },
+                                shape = RoundedCornerShape(6.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = StatusApproved),
+                                modifier = Modifier.weight(1f).height(44.dp)
+                            ) {
+                                Text("Approve", fontWeight = FontWeight.SemiBold)
+                            }
+                            Button(
+                                onClick = { showModerateDialog = "rejected" },
+                                shape = RoundedCornerShape(6.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = StatusRejected),
+                                modifier = Modifier.weight(1f).height(44.dp)
+                            ) {
+                                Text("Reject", fontWeight = FontWeight.SemiBold)
+                            }
                         }
-                        Button(
-                            onClick = { showModerateDialog = "rejected" },
-                            colors = ButtonDefaults.buttonColors(containerColor = StatusRejected),
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp)
-                        ) {
-                            Icon(Icons.Default.Close, contentDescription = null)
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Reject")
-                        }
+                    }
+
+                    OutlinedButton(
+                        onClick = { reportViewModel.saveReportLocally(report) },
+                        shape = RoundedCornerShape(6.dp),
+                        border = BorderStroke(1.dp, OutlineSlate),
+                        modifier = Modifier.fillMaxWidth().height(42.dp)
+                    ) {
+                        Text("Simpan Ringkasan Lokal", color = TextPrimary, fontWeight = FontWeight.Medium)
                     }
                 }
 
-                // Admin Notes Section (SRS 3.3)
+                HairlineDivider()
+
+                // Verification Notes Timeline
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 20.dp, end = 12.dp, top = 18.dp, bottom = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Keterangan & Verifikasi Admin (${report.notes.size})",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Column {
+                        SectionEyebrow(text = "VERIFIKASI // ${report.notes.size} CATATAN")
+                        Text(
+                            text = "Keterangan Admin",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = TextPrimary
+                        )
+                    }
                     if (isAdmin) {
                         TextButton(onClick = { showAddNoteDialog = true }) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Tambah")
+                            Text("+ Tambah", color = CyberNavyPrimary, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
 
                 if (report.notes.isEmpty()) {
-                    Text(
-                        text = "Belum ada keterangan verifikasi dari Admin.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
+                    EmptyStateView(
+                        code = "NO_NOTES",
+                        message = "Belum ada keterangan verifikasi dari Admin."
                     )
                 } else {
                     report.notes.forEach { note ->
-                        Card(
-                            shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(SurfacePaper)
+                                .padding(horizontal = 20.dp, vertical = 14.dp)
                         ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = note.adminNama ?: "Admin",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = TextPrimary
+                                )
+                                StatusBadge(label = note.keputusan)
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = note.keterangan,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TextSecondary
+                            )
+                            if (isAdmin) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                    horizontalArrangement = Arrangement.End
                                 ) {
-                                    Text(
-                                        text = note.adminNama ?: "Admin",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    StatusBadge(label = note.keputusan)
-                                }
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(text = note.keterangan, style = MaterialTheme.typography.bodyMedium)
-                                if (isAdmin) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.End
-                                    ) {
-                                        TextButton(onClick = { editingNote = note }) {
-                                            Text("Edit")
-                                        }
-                                        TextButton(onClick = { deletingNote = note }) {
-                                            Text("Hapus", color = StatusRejected)
-                                        }
+                                    TextButton(onClick = { editingNote = note }) {
+                                        Text("Edit", color = CyberNavyPrimary)
+                                    }
+                                    TextButton(onClick = { deletingNote = note }) {
+                                        Text("Hapus", color = StatusRejected)
                                     }
                                 }
                             }
                         }
+                        HairlineDivider()
                     }
                 }
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
     }
@@ -392,19 +419,23 @@ private fun ModerateReportDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(8.dp),
+        containerColor = SurfacePaper,
         title = {
             Text(
                 if (targetStatus == "approved") "Approve Laporan" else "Reject Laporan",
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.titleLarge
             )
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = keterangan,
-                    onValueChange = { keterangan = it },
+                    onValueChange = { if (it.length <= InputLimits.MAX_NOTE) keterangan = it },
                     label = { Text("Keterangan Verifikasi Admin *") },
+                    supportingText = { FieldCounterText(current = keterangan.length, max = InputLimits.MAX_NOTE) },
                     minLines = 3,
+                    shape = RoundedCornerShape(6.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -420,17 +451,22 @@ private fun ModerateReportDialog(
                     if (addToWatchlist) {
                         OutlinedTextField(
                             value = jenisIndikator,
-                            onValueChange = { jenisIndikator = it },
-                            label = { Text("Jenis Indikator (URL/Domain/Telepon/Aplikasi)") },
+                            onValueChange = { if (it.length <= InputLimits.MAX_INDICATOR_TYPE) jenisIndikator = it },
+                            label = { Text("Jenis (URL/Domain/Telepon/Aplikasi)") },
+                            supportingText = { FieldCounterText(current = jenisIndikator.length, max = InputLimits.MAX_INDICATOR_TYPE) },
                             singleLine = true,
+                            shape = RoundedCornerShape(6.dp),
                             modifier = Modifier.fillMaxWidth()
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             listOf("rendah", "sedang", "tinggi", "kritis").forEach { level ->
-                                FilterChip(
+                                SharpFilterTab(
+                                    label = level.uppercase(),
                                     selected = tingkatBahaya == level,
-                                    onClick = { tingkatBahaya = level },
-                                    label = { Text(level, style = MaterialTheme.typography.labelSmall) }
+                                    onClick = { tingkatBahaya = level }
                                 )
                             }
                         }
@@ -441,6 +477,7 @@ private fun ModerateReportDialog(
         confirmButton = {
             Button(
                 onClick = { onSubmit(keterangan, addToWatchlist, jenisIndikator, tingkatBahaya) },
+                shape = RoundedCornerShape(6.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (targetStatus == "approved") StatusApproved else StatusRejected
                 )
@@ -449,7 +486,7 @@ private fun ModerateReportDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
+            TextButton(onClick = onDismiss) { Text("Batal", color = TextSecondary) }
         }
     )
 }
@@ -471,7 +508,9 @@ private fun EditReportDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit Laporan", fontWeight = FontWeight.Bold) },
+        shape = RoundedCornerShape(8.dp),
+        containerColor = SurfacePaper,
+        title = { Text("Edit Laporan", style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -487,6 +526,7 @@ private fun EditReportDialog(
                             readOnly = true,
                             label = { Text("Kategori") },
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                            shape = RoundedCornerShape(6.dp),
                             modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable)
                         )
                         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -502,19 +542,23 @@ private fun EditReportDialog(
                         }
                     }
                 }
-                OutlinedTextField(value = judul, onValueChange = { judul = it }, label = { Text("Judul") }, singleLine = true)
-                OutlinedTextField(value = target, onValueChange = { target = it }, label = { Text("Target Ancaman") }, singleLine = true)
-                OutlinedTextField(value = deskripsi, onValueChange = { deskripsi = it }, label = { Text("Deskripsi") }, minLines = 3)
-                OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Catatan Edit (opsional)") }, singleLine = true)
+                OutlinedTextField(value = judul, onValueChange = { if (it.length <= InputLimits.MAX_REPORT_TITLE) judul = it }, label = { Text("Judul (5–150)") }, supportingText = { FieldCounterText(judul.length, InputLimits.MAX_REPORT_TITLE) }, singleLine = true, shape = RoundedCornerShape(6.dp))
+                OutlinedTextField(value = target, onValueChange = { if (it.length <= InputLimits.MAX_TARGET) target = it }, label = { Text("Target Ancaman (3–255)") }, supportingText = { FieldCounterText(target.length, InputLimits.MAX_TARGET) }, singleLine = true, shape = RoundedCornerShape(6.dp))
+                OutlinedTextField(value = deskripsi, onValueChange = { if (it.length <= InputLimits.MAX_DESCRIPTION) deskripsi = it }, label = { Text("Deskripsi (10–2000)") }, supportingText = { FieldCounterText(deskripsi.length, InputLimits.MAX_DESCRIPTION) }, minLines = 3, shape = RoundedCornerShape(6.dp))
+                OutlinedTextField(value = note, onValueChange = { if (it.length <= InputLimits.MAX_NOTE) note = it }, label = { Text("Catatan Edit (opsional)") }, singleLine = true, shape = RoundedCornerShape(6.dp))
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(selectedCatId, judul, target, deskripsi, note.ifBlank { null }) }) {
+            Button(
+                onClick = { onSave(selectedCatId, judul, target, deskripsi, note.ifBlank { null }) },
+                shape = RoundedCornerShape(6.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = BrandIndigo)
+            ) {
                 Text("Simpan")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
+            TextButton(onClick = onDismiss) { Text("Batal", color = TextSecondary) }
         }
     )
 }
@@ -532,32 +576,40 @@ fun NoteFormDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title, fontWeight = FontWeight.Bold) },
+        shape = RoundedCornerShape(8.dp),
+        containerColor = SurfacePaper,
+        title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = keterangan,
-                    onValueChange = { keterangan = it },
+                    onValueChange = { if (it.length <= InputLimits.MAX_NOTE) keterangan = it },
                     label = { Text("Keterangan *") },
+                    supportingText = { FieldCounterText(current = keterangan.length, max = InputLimits.MAX_NOTE) },
                     minLines = 3,
+                    shape = RoundedCornerShape(6.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("approved", "rejected", "edited").forEach { opt ->
-                        FilterChip(
+                        SharpFilterTab(
+                            label = opt.uppercase(),
                             selected = keputusan == opt,
-                            onClick = { keputusan = opt },
-                            label = { Text(opt) }
+                            onClick = { keputusan = opt }
                         )
                     }
                 }
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(keterangan, keputusan) }) { Text("Simpan") }
+            Button(
+                onClick = { onSave(keterangan, keputusan) },
+                shape = RoundedCornerShape(6.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = BrandIndigo)
+            ) { Text("Simpan") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
+            TextButton(onClick = onDismiss) { Text("Batal", color = TextSecondary) }
         }
     )
 }

@@ -1,32 +1,44 @@
 package com.example.threatlens.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
-private val ThreatLensColorScheme = lightColorScheme(
-    primary = CyberNavyPrimary,
+private val ThreatLensColorScheme = darkColorScheme(
+    primary = BrandIndigo,
     onPrimary = Color.White,
     primaryContainer = CyberNavyContainer,
-    onPrimaryContainer = CyberNavyDark,
-    secondary = CyberNavyDark,
+    onPrimaryContainer = Color.White,
+    secondary = CyberBlueAccent,
     onSecondary = Color.White,
-    secondaryContainer = SurfaceVariantLight,
-    onSecondaryContainer = CyberNavyDark,
+    secondaryContainer = SurfaceSubtle,
+    onSecondaryContainer = TextPrimary,
     tertiary = CyberBlueAccent,
     onTertiary = Color.White,
-    background = SurfaceLight,
+    background = SurfaceCanvas,
     onBackground = TextPrimary,
-    surface = SurfaceCard,
+    surface = SurfacePaper,
     onSurface = TextPrimary,
-    surfaceVariant = SurfaceVariantLight,
+    surfaceVariant = SurfaceSubtle,
     onSurfaceVariant = TextSecondary,
     outline = OutlineSlate,
+    outlineVariant = HairlineBorder,
     error = StatusRejected,
     onError = Color.White,
     errorContainer = StatusRejectedBg,
     onErrorContainer = StatusCritical
+)
+
+private val ThreatLensShapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(6.dp),
+    medium = RoundedCornerShape(8.dp),
+    large = RoundedCornerShape(10.dp),
+    extraLarge = RoundedCornerShape(12.dp)
 )
 
 @Composable
@@ -36,6 +48,7 @@ fun ThreatLensTheme(
     MaterialTheme(
         colorScheme = ThreatLensColorScheme,
         typography = Typography,
+        shapes = ThreatLensShapes,
         content = content
     )
 }

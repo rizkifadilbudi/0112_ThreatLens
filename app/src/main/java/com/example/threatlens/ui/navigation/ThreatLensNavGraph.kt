@@ -1,16 +1,25 @@
 package com.example.threatlens.ui.navigation
 
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
+import com.example.threatlens.ui.components.ClearFocusOnImeDismiss
+import com.example.threatlens.ui.components.HairlineDivider
 import com.example.threatlens.ui.screens.auth.LoginScreen
 import com.example.threatlens.ui.screens.auth.RegisterScreen
 import com.example.threatlens.ui.screens.dashboard.AdminDashboardScreen
@@ -23,6 +32,7 @@ import com.example.threatlens.ui.screens.reports.ReportDetailScreen
 import com.example.threatlens.ui.screens.reports.ReportListScreen
 import com.example.threatlens.ui.screens.watchlist.SavedFilesScreen
 import com.example.threatlens.ui.screens.watchlist.WatchlistScreen
+import com.example.threatlens.ui.theme.*
 import com.example.threatlens.viewmodel.AuthViewModel
 import com.example.threatlens.viewmodel.MasterViewModel
 import com.example.threatlens.viewmodel.ReportViewModel
@@ -69,12 +79,12 @@ fun ThreatLensApp(
 ) {
     val session by authViewModel.session.collectAsState()
     val navController = rememberNavController()
+    ClearFocusOnImeDismiss()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
     val isAdmin = session?.role == "admin"
 
-    // Automatically route based on session state & role (clears backstack)
     LaunchedEffect(session?.userId, session?.role) {
         val currentSession = session
         if (currentSession == null) {
@@ -93,43 +103,82 @@ fun ThreatLensApp(
         }
     }
 
+    // Minimalist outlined icons matching the reference template bottom bar
     val userNavItems = listOf(
-        BottomNavItem(Routes.USER_HOME, "Beranda", Icons.Default.Home),
-        BottomNavItem(Routes.USER_REPORTS, "Laporan", Icons.Default.Description),
-        BottomNavItem(Routes.USER_CREATE_REPORT, "Lapor", Icons.Default.AddCircle),
-        BottomNavItem(Routes.USER_PROFILE, "Profil", Icons.Default.Person)
+        BottomNavItem(Routes.USER_HOME, "Beranda", Icons.Outlined.Home),
+        BottomNavItem(Routes.USER_REPORTS, "Laporan", Icons.Outlined.Description),
+        BottomNavItem(Routes.USER_CREATE_REPORT, "Lapor", Icons.Outlined.AddBox),
+        BottomNavItem(Routes.USER_PROFILE, "Profil", Icons.Outlined.Person)
     )
 
     val adminNavItems = listOf(
-        BottomNavItem(Routes.ADMIN_DASHBOARD, "Dashboard", Icons.Default.Dashboard),
-        BottomNavItem(Routes.ADMIN_REPORTS, "Laporan", Icons.Default.Inbox),
-        BottomNavItem(Routes.ADMIN_WATCHLIST, "Watchlist", Icons.Default.Security),
-        BottomNavItem(Routes.ADMIN_MASTER, "Master", Icons.Default.AdminPanelSettings),
-        BottomNavItem(Routes.ADMIN_PROFILE, "Profil", Icons.Default.Person)
+        BottomNavItem(Routes.ADMIN_DASHBOARD, "Dashboard", Icons.Outlined.Dashboard),
+        BottomNavItem(Routes.ADMIN_REPORTS, "Laporan", Icons.Outlined.Inbox),
+        BottomNavItem(Routes.ADMIN_WATCHLIST, "Watchlist", Icons.Outlined.Shield),
+        BottomNavItem(Routes.ADMIN_MASTER, "Master", Icons.Outlined.AdminPanelSettings),
+        BottomNavItem(Routes.ADMIN_PROFILE, "Profil", Icons.Outlined.Person)
     )
 
     val bottomItems = if (isAdmin) adminNavItems else userNavItems
     val showBottomBar = session != null && bottomItems.any { it.route == currentRoute }
 
     Scaffold(
+        containerColor = SurfaceCanvas,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
-                    bottomItems.forEach { item ->
-                        NavigationBarItem(
-                            selected = currentRoute == item.route,
-                            onClick = {
-                                navController.navigate(item.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
+                // Seamless dark minimalist bottom navigation bar (matches template layout)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(SurfaceCanvas)
+                        .navigationBarsPadding()
+                ) {
+                    HairlineDivider(color = HairlineBorder.copy(alpha = 0.6f))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        bottomItems.forEach { item ->
+                            val isSelected = currentRoute == item.route
+                            val contentColor = if (isSelected) Color.White else TextMuted
+
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null
+                                    ) {
+                                        navController.navigate(item.route) {
+                                            popUpTo(navController.graph.findStartDestination().id) {
+                                                saveState = true
+                                            }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
                                     }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(item.icon, contentDescription = item.label) },
-                            label = { Text(item.label, maxLines = 1) }
-                        )
+                                    .padding(vertical = 4.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = item.icon,
+                                    contentDescription = item.label,
+                                    tint = contentColor,
+                                    modifier = Modifier.size(23.dp)
+                                )
+                                Text(
+                                    text = item.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = contentColor,
+                                    maxLines = 1
+                                )
+                            }
+                        }
                     }
                 }
             }

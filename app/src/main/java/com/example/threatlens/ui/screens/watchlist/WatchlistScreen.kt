@@ -1,5 +1,6 @@
 package com.example.threatlens.ui.screens.watchlist
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -10,22 +11,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.threatlens.model.SavedLocalFile
 import com.example.threatlens.model.WatchlistItem
-import com.example.threatlens.ui.components.ConfirmActionDialog
-import com.example.threatlens.ui.components.EmptyStateView
-import com.example.threatlens.ui.components.SearchBarField
-import com.example.threatlens.ui.components.StatusBadge
-import com.example.threatlens.ui.theme.CyberNavyPrimary
-import com.example.threatlens.ui.theme.StatusRejected
-import com.example.threatlens.ui.theme.TextSecondary
+import com.example.threatlens.ui.components.*
+import com.example.threatlens.ui.theme.*
 import com.example.threatlens.viewmodel.WatchlistViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,33 +62,48 @@ fun WatchlistScreen(
     }
 
     Scaffold(
+        containerColor = SurfaceCanvas,
         topBar = {
-            TopAppBar(
-                title = { Text("Threat Watchlist", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    if (showBackButton) {
-                        IconButton(onClick = onNavigateBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+            Column(modifier = Modifier.background(SurfacePaper)) {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePaper),
+                    title = {
+                        Text(
+                            text = "Threat Watchlist",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = TextPrimary,
+                            maxLines = 1
+                        )
+                    },
+                    navigationIcon = {
+                        if (showBackButton) {
+                            IconButton(onClick = onNavigateBack) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali", tint = TextPrimary)
+                            }
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = onOpenSavedFiles) {
+                            Icon(Icons.Default.Folder, contentDescription = "File Tersimpan", tint = TextPrimary)
+                        }
+                        IconButton(onClick = { watchlistViewModel.saveWatchlistLocally() }) {
+                            Icon(Icons.Default.Download, contentDescription = "Simpan Watchlist Lokal", tint = TextPrimary)
                         }
                     }
-                },
-                actions = {
-                    IconButton(onClick = onOpenSavedFiles) {
-                        Icon(Icons.Default.Folder, contentDescription = "File Tersimpan")
-                    }
-                    IconButton(onClick = { watchlistViewModel.saveWatchlistLocally() }) {
-                        Icon(Icons.Default.Download, contentDescription = "Simpan Watchlist Lokal")
-                    }
-                }
-            )
+                )
+                HairlineDivider()
+            }
         },
         floatingActionButton = {
             if (isAdmin) {
                 FloatingActionButton(
                     onClick = { showAddDialog = true },
-                    containerColor = CyberNavyPrimary
+                    shape = RoundedCornerShape(8.dp),
+                    containerColor = BrandIndigo,
+                    contentColor = Color.White,
+                    elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 2.dp)
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Tambah Watchlist", tint = MaterialTheme.colorScheme.onPrimary)
+                    Icon(Icons.Default.Add, contentDescription = "Tambah Watchlist")
                 }
             }
         },
@@ -99,99 +113,104 @@ fun WatchlistScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp)
         ) {
-            SearchBarField(
-                query = searchText,
-                onQueryChange = {
-                    searchText = it
-                    watchlistViewModel.loadWatchlist(it, dangerFilter)
-                },
-                placeholder = "Cek URL, domain, nomor HP, atau file..."
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    .background(SurfacePaper)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                listOf(null to "Semua", "kritis" to "Kritis", "tinggi" to "Tinggi", "sedang" to "Sedang", "rendah" to "Rendah").forEach { (value, label) ->
-                    FilterChip(
-                        selected = dangerFilter == value,
-                        onClick = {
-                            dangerFilter = value
-                            watchlistViewModel.loadWatchlist(searchText, value)
-                        },
-                        label = { Text(label) }
-                    )
+                SearchBarField(
+                    query = searchText,
+                    onQueryChange = {
+                        searchText = it
+                        watchlistViewModel.loadWatchlist(it, dangerFilter)
+                    },
+                    placeholder = "Cek URL, domain, nomor HP, atau file..."
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf(
+                        null to "Semua",
+                        "kritis" to "Kritis",
+                        "tinggi" to "Tinggi",
+                        "sedang" to "Sedang",
+                        "rendah" to "Rendah"
+                    ).forEach { (value, label) ->
+                        SharpFilterTab(
+                            label = label,
+                            selected = dangerFilter == value,
+                            onClick = {
+                                dangerFilter = value
+                                watchlistViewModel.loadWatchlist(searchText, value)
+                            }
+                        )
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            HairlineDivider()
 
             if (uiState.isLoading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(strokeWidth = 2.dp, color = BrandIndigo)
                 }
             } else if (uiState.items.isEmpty()) {
-                EmptyStateView(message = "Indikator ancaman tidak ditemukan di Threat Watchlist.")
+                EmptyStateView(
+                    code = "INDICATOR_NOT_FOUND",
+                    message = "Indikator ancaman tidak ditemukan di Threat Watchlist."
+                )
             } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(bottom = 80.dp)
-                ) {
+                LazyColumn(contentPadding = PaddingValues(bottom = 84.dp)) {
                     items(uiState.items, key = { it.idWatchlist }) { item ->
-                        Card(
-                            shape = RoundedCornerShape(14.dp),
-                            elevation = CardDefaults.cardElevation(2.dp),
-                            modifier = Modifier.fillMaxWidth()
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(SurfacePaper)
+                                .padding(horizontal = 20.dp, vertical = 14.dp)
                         ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = item.jenisIndikator,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = CyberNavyPrimary,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        StatusBadge(label = item.tingkatBahaya)
-                                        StatusBadge(label = if (item.statusAktif) "aktif" else "nonaktif")
-                                    }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                SectionEyebrow(text = item.jenisIndikator, color = TextSecondary)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    StatusBadge(label = item.tingkatBahaya)
+                                    StatusBadge(label = if (item.statusAktif) "aktif" else "nonaktif")
                                 }
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            IndicatorCodeLine(text = item.indikatorAncaman)
+                            if (!item.reportJudul.isNullOrBlank()) {
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
-                                    text = item.indikatorAncaman,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
+                                    text = "Sumber: ${item.reportJudul}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextMuted
                                 )
-                                if (!item.reportJudul.isNullOrBlank()) {
-                                    Text(
-                                        text = "Sumber Laporan: ${item.reportJudul}",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = TextSecondary
-                                    )
-                                }
-                                if (isAdmin) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.End
-                                    ) {
-                                        TextButton(onClick = { editingItem = item }) { Text("Edit") }
-                                        TextButton(onClick = { deletingItem = item }) {
-                                            Text("Hapus", color = StatusRejected)
-                                        }
+                            }
+                            if (isAdmin) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    TextButton(onClick = { editingItem = item }) {
+                                        Text("Edit", color = CyberNavyPrimary)
+                                    }
+                                    TextButton(onClick = { deletingItem = item }) {
+                                        Text("Hapus", color = StatusRejected)
                                     }
                                 }
                             }
                         }
+                        HairlineDivider()
                     }
                 }
             }
@@ -250,30 +269,36 @@ private fun WatchlistFormDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title, fontWeight = FontWeight.Bold) },
+        shape = RoundedCornerShape(8.dp),
+        containerColor = SurfacePaper,
+        title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = indikator,
-                    onValueChange = { indikator = it },
+                    onValueChange = { if (it.length <= InputLimits.MAX_INDICATOR) indikator = it },
                     label = { Text("Indikator Ancaman *") },
-                    singleLine = true
+                    supportingText = { FieldCounterText(current = indikator.length, max = InputLimits.MAX_INDICATOR) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(6.dp)
                 )
                 OutlinedTextField(
                     value = jenis,
-                    onValueChange = { jenis = it },
+                    onValueChange = { if (it.length <= InputLimits.MAX_INDICATOR_TYPE) jenis = it },
                     label = { Text("Jenis (URL / Domain / Telepon / Aplikasi) *") },
-                    singleLine = true
+                    supportingText = { FieldCounterText(current = jenis.length, max = InputLimits.MAX_INDICATOR_TYPE) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(6.dp)
                 )
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     listOf("rendah", "sedang", "tinggi", "kritis").forEach { lvl ->
-                        FilterChip(
+                        SharpFilterTab(
+                            label = lvl.uppercase(),
                             selected = bahaya == lvl,
-                            onClick = { bahaya = lvl },
-                            label = { Text(lvl) }
+                            onClick = { bahaya = lvl }
                         )
                     }
                 }
@@ -285,10 +310,14 @@ private fun WatchlistFormDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(indikator, jenis, bahaya, aktif) }) { Text("Simpan") }
+            Button(
+                onClick = { onSave(indikator, jenis, bahaya, aktif) },
+                shape = RoundedCornerShape(6.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = BrandIndigo)
+            ) { Text("Simpan") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
+            TextButton(onClick = onDismiss) { Text("Batal", color = TextSecondary) }
         }
     )
 }
@@ -320,63 +349,72 @@ fun SavedFilesScreen(
     }
 
     Scaffold(
+        containerColor = SurfaceCanvas,
         topBar = {
-            TopAppBar(
-                title = { Text("File Tersimpan Lokal", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+            Column(modifier = Modifier.background(SurfacePaper)) {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePaper),
+                    title = {
+                        Text(
+                            text = "File Tersimpan Lokal",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = TextPrimary,
+                            maxLines = 1
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onNavigateBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali", tint = TextPrimary)
+                        }
                     }
-                }
-            )
+                )
+                HairlineDivider()
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         if (uiState.savedFiles.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.fillMaxSize().padding(padding)) {
                 EmptyStateView(
-                    message = "Belum ada ringkasan laporan atau Threat Watchlist yang disimpan di perangkat.",
-                    icon = Icons.Default.FolderOpen
+                    code = "STORAGE_EMPTY",
+                    message = "Belum ada ringkasan laporan atau Threat Watchlist yang disimpan di perangkat."
                 )
             }
         } else {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding)
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(vertical = 12.dp)
+                    .padding(padding),
+                contentPadding = PaddingValues(bottom = 24.dp)
             ) {
                 items(uiState.savedFiles, key = { it.fileName }) { file ->
-                    Card(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { previewFile = file },
-                        shape = RoundedCornerShape(12.dp),
-                        elevation = CardDefaults.cardElevation(2.dp)
+                            .background(SurfacePaper)
+                            .clickable { previewFile = file }
+                            .padding(horizontal = 20.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Description, contentDescription = null, tint = CyberNavyPrimary)
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(file.fileName, fontWeight = FontWeight.Bold)
-                                Text(
-                                    text = "${file.sizeBytes} bytes • Ketuk untuk membaca offline",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextSecondary
-                                )
-                            }
-                            IconButton(onClick = { deletingFile = file }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = StatusRejected)
-                            }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = file.fileName,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontFamily = MonoFontFamily,
+                                color = TextPrimary
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = "${file.sizeBytes} bytes · Ketuk untuk membaca offline",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextMuted
+                            )
+                        }
+                        IconButton(onClick = { deletingFile = file }) {
+                            Icon(Icons.Default.Delete, contentDescription = "Hapus", tint = StatusRejected)
                         }
                     }
+                    HairlineDivider()
                 }
             }
         }
@@ -385,14 +423,27 @@ fun SavedFilesScreen(
     if (previewFile != null) {
         AlertDialog(
             onDismissRequest = { previewFile = null },
-            title = { Text(previewFile!!.fileName, fontWeight = FontWeight.Bold) },
+            shape = RoundedCornerShape(8.dp),
+            containerColor = SurfacePaper,
+            title = {
+                Text(
+                    previewFile!!.fileName,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontFamily = MonoFontFamily
+                )
+            },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                    Text(previewFile!!.content, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        previewFile!!.content,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = MonoFontFamily,
+                        color = TextPrimary
+                    )
                 }
             },
             confirmButton = {
-                TextButton(onClick = { previewFile = null }) { Text("Tutup") }
+                TextButton(onClick = { previewFile = null }) { Text("Tutup", color = BrandIndigo) }
             }
         )
     }

@@ -1,16 +1,11 @@
 package com.example.threatlens.ui.screens.profile
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,9 +17,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.threatlens.model.UserSession
 import com.example.threatlens.ui.components.ConfirmActionDialog
+import com.example.threatlens.ui.components.FieldCounterText
+import com.example.threatlens.ui.components.HairlineDivider
+import com.example.threatlens.ui.components.InputLimits
+import com.example.threatlens.ui.components.SectionEyebrow
 import com.example.threatlens.ui.components.StatusBadge
-import com.example.threatlens.ui.theme.CyberNavyPrimary
-import com.example.threatlens.ui.theme.StatusRejected
+import com.example.threatlens.ui.theme.*
 import com.example.threatlens.viewmodel.AuthViewModel
 import com.example.threatlens.viewmodel.MasterViewModel
 
@@ -68,9 +66,42 @@ fun ProfileScreen(
         }
     }
 
+    val initials = remember(nama) {
+        nama.trim()
+            .split(" ")
+            .filter { it.isNotBlank() }
+            .take(2)
+            .joinToString("") { it.first().uppercaseChar().toString() }
+            .ifBlank { "TL" }
+    }
+
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = TextPrimary,
+        unfocusedTextColor = TextPrimary,
+        focusedContainerColor = SurfaceSubtle,
+        unfocusedContainerColor = SurfaceSubtle,
+        focusedBorderColor = BrandIndigo,
+        unfocusedBorderColor = OutlineSlate,
+        cursorColor = BrandIndigo
+    )
+
     Scaffold(
+        containerColor = SurfaceCanvas,
         topBar = {
-            TopAppBar(title = { Text("Profil Akun", fontWeight = FontWeight.Bold) })
+            Column(modifier = Modifier.background(SurfacePaper)) {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfacePaper),
+                    title = {
+                        Text(
+                            text = "Profil Pengguna",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = TextPrimary,
+                            maxLines = 1
+                        )
+                    }
+                )
+                HairlineDivider()
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
@@ -78,99 +109,156 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Avatar & Role Card
-            Card(shape = RoundedCornerShape(14.dp), elevation = CardDefaults.cardElevation(2.dp)) {
-                Row(
+            // Identity Strip (flat paper, square monogram mark)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(SurfacePaper)
+                    .padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(BrandIndigo),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .background(CyberNavyPrimary),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.Person, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
-                    }
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(nama, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(email, style = MaterialTheme.typography.bodySmall)
-                    }
-                    StatusBadge(label = session.role)
+                    Text(
+                        text = initials,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontFamily = MonoFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
                 }
+                Spacer(modifier = Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(nama, style = MaterialTheme.typography.titleMedium, color = TextPrimary)
+                    Text(
+                        email,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = MonoFontFamily,
+                        color = TextSecondary
+                    )
+                }
+                StatusBadge(label = session.role)
             }
 
-            // Edit Profile Form (SRS 3.6)
-            Card(shape = RoundedCornerShape(14.dp), elevation = CardDefaults.cardElevation(2.dp)) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text("Edit Profil", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            HairlineDivider()
+
+            // Edit Profile Section
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                SectionEyebrow(text = "PEMBARUAN DATA AKUN")
+
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SectionEyebrow(text = "NAMA LENGKAP")
                     OutlinedTextField(
                         value = nama,
-                        onValueChange = { nama = it },
-                        label = { Text("Nama Lengkap") },
+                        onValueChange = { if (it.length <= InputLimits.MAX_NAME) nama = it },
+                        isError = nama.isNotEmpty() && nama.trim().length < InputLimits.MIN_NAME,
+                        supportingText = {
+                            FieldCounterText(
+                                current = nama.length,
+                                max = InputLimits.MAX_NAME,
+                                error = if (nama.isNotEmpty() && nama.trim().length < InputLimits.MIN_NAME) "Minimal ${InputLimits.MIN_NAME} karakter" else null
+                            )
+                        },
                         singleLine = true,
+                        shape = RoundedCornerShape(6.dp),
+                        colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SectionEyebrow(text = "ALAMAT EMAIL")
                     OutlinedTextField(
                         value = email,
-                        onValueChange = { email = it },
-                        label = { Text("Email") },
+                        onValueChange = { if (it.length <= InputLimits.MAX_EMAIL) email = it },
+                        supportingText = { FieldCounterText(current = email.length, max = InputLimits.MAX_EMAIL) },
                         singleLine = true,
+                        shape = RoundedCornerShape(6.dp),
+                        colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SectionEyebrow(text = "PASSWORD BARU (OPSIONAL, 8–64 KARAKTER)")
                     OutlinedTextField(
                         value = newPassword,
-                        onValueChange = { newPassword = it },
-                        label = { Text("Password Baru (kosongkan jika tidak diubah)") },
+                        onValueChange = { if (it.length <= InputLimits.MAX_PASSWORD) newPassword = it },
+                        placeholder = { Text("Kosongkan jika tidak diubah", color = TextMuted) },
+                        isError = newPassword.isNotEmpty() && newPassword.length < InputLimits.MIN_PASSWORD,
+                        supportingText = {
+                            FieldCounterText(
+                                current = newPassword.length,
+                                max = InputLimits.MAX_PASSWORD,
+                                error = if (newPassword.isNotEmpty() && newPassword.length < InputLimits.MIN_PASSWORD) "Minimal ${InputLimits.MIN_PASSWORD} karakter" else null
+                            )
+                        },
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,
+                        shape = RoundedCornerShape(6.dp),
+                        colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Button(
-                        onClick = { masterViewModel.updateProfile(nama, email, newPassword) },
-                        enabled = !masterState.isLoading,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Icon(Icons.Default.Save, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Simpan Perubahan")
-                    }
+                }
+
+                Button(
+                    onClick = { masterViewModel.updateProfile(nama, email, newPassword) },
+                    enabled = !masterState.isLoading,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = BrandIndigo, contentColor = Color.White),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                ) {
+                    Text("Simpan Perubahan", fontWeight = FontWeight.SemiBold)
                 }
             }
 
-            // Local Files Shortcut
-            OutlinedButton(
-                onClick = onOpenSavedFiles,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Icon(Icons.Default.Folder, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Buka File Tersimpan Lokal")
-            }
+            HairlineDivider()
 
-            // Logout Button (SRS 3.7)
-            Button(
-                onClick = { showLogoutDialog = true },
-                colors = ButtonDefaults.buttonColors(containerColor = StatusRejected),
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(10.dp)
+            // Offline Storage & Session Control
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Logout", fontWeight = FontWeight.Bold)
+                SectionEyebrow(text = "PENYIMPANAN & SESI")
+
+                OutlinedButton(
+                    onClick = onOpenSavedFiles,
+                    shape = RoundedCornerShape(6.dp),
+                    border = BorderStroke(1.dp, OutlineSlate),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp)
+                ) {
+                    Text("Buka File Tersimpan Lokal", color = TextPrimary, fontWeight = FontWeight.Medium)
+                }
+
+                OutlinedButton(
+                    onClick = { showLogoutDialog = true },
+                    shape = RoundedCornerShape(6.dp),
+                    border = BorderStroke(1.dp, StatusRejected.copy(alpha = 0.5f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp)
+                ) {
+                    Text("Logout dari Akun", color = StatusRejected, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
     }

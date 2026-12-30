@@ -48,8 +48,13 @@ class MasterViewModel(private val repository: ThreatLensRepository) : ViewModel(
     }
 
     fun createCategory(nama: String, deskripsi: String, risiko: String) {
-        if (nama.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Nama kategori wajib diisi.") }
+        val cleanNama = nama.trim()
+        if (cleanNama.length !in 3..80) {
+            _uiState.update { it.copy(errorMessage = "Nama kategori harus 3 sampai 80 karakter.") }
+            return
+        }
+        if (deskripsi.trim().length > 500) {
+            _uiState.update { it.copy(errorMessage = "Deskripsi kategori maksimal 500 karakter.") }
             return
         }
         viewModelScope.launch {
@@ -65,8 +70,13 @@ class MasterViewModel(private val repository: ThreatLensRepository) : ViewModel(
     }
 
     fun updateCategory(id: Int, nama: String, deskripsi: String, risiko: String) {
-        if (nama.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Nama kategori wajib diisi.") }
+        val cleanNama = nama.trim()
+        if (cleanNama.length !in 3..80) {
+            _uiState.update { it.copy(errorMessage = "Nama kategori harus 3 sampai 80 karakter.") }
+            return
+        }
+        if (deskripsi.trim().length > 500) {
+            _uiState.update { it.copy(errorMessage = "Deskripsi kategori maksimal 500 karakter.") }
             return
         }
         viewModelScope.launch {
@@ -108,16 +118,16 @@ class MasterViewModel(private val repository: ThreatLensRepository) : ViewModel(
     fun updateProfile(nama: String, email: String, newPassword: String) {
         val cleanNama = nama.trim()
         val cleanEmail = email.trim()
-        if (cleanNama.isEmpty() || cleanEmail.isEmpty()) {
-            _uiState.update { it.copy(errorMessage = "Nama dan email wajib diisi.") }
+        if (cleanNama.length !in 3..100) {
+            _uiState.update { it.copy(errorMessage = "Nama harus 3 sampai 100 karakter.") }
             return
         }
-        if (!Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
-            _uiState.update { it.copy(errorMessage = "Format email tidak valid.") }
+        if (cleanEmail.length > 100 || !Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+            _uiState.update { it.copy(errorMessage = "Format email tidak valid (maks. 100 karakter).") }
             return
         }
-        if (newPassword.isNotEmpty() && newPassword.length < 8) {
-            _uiState.update { it.copy(errorMessage = "Password baru minimal 8 karakter.") }
+        if (newPassword.isNotEmpty() && newPassword.length !in 8..64) {
+            _uiState.update { it.copy(errorMessage = "Password baru harus 8 sampai 64 karakter.") }
             return
         }
 
@@ -149,16 +159,16 @@ class MasterViewModel(private val repository: ThreatLensRepository) : ViewModel(
     }
 
     fun createUser(nama: String, email: String, password: String, role: String) {
-        if (nama.isBlank() || email.isBlank() || password.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Nama, email, dan password wajib diisi.") }
+        if (nama.trim().length !in 3..100) {
+            _uiState.update { it.copy(errorMessage = "Nama harus 3 sampai 100 karakter.") }
             return
         }
-        if (!Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) {
-            _uiState.update { it.copy(errorMessage = "Format email tidak valid.") }
+        if (email.trim().length > 100 || !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) {
+            _uiState.update { it.copy(errorMessage = "Format email tidak valid (maks. 100 karakter).") }
             return
         }
-        if (password.length < 8) {
-            _uiState.update { it.copy(errorMessage = "Password minimal 8 karakter.") }
+        if (password.length !in 8..64) {
+            _uiState.update { it.copy(errorMessage = "Password harus 8 sampai 64 karakter.") }
             return
         }
         viewModelScope.launch {
@@ -174,16 +184,16 @@ class MasterViewModel(private val repository: ThreatLensRepository) : ViewModel(
     }
 
     fun updateUser(id: Int, nama: String, email: String, role: String, password: String) {
-        if (nama.isBlank() || email.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Nama dan email wajib diisi.") }
+        if (nama.trim().length !in 3..100) {
+            _uiState.update { it.copy(errorMessage = "Nama harus 3 sampai 100 karakter.") }
             return
         }
-        if (!Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) {
-            _uiState.update { it.copy(errorMessage = "Format email tidak valid.") }
+        if (email.trim().length > 100 || !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) {
+            _uiState.update { it.copy(errorMessage = "Format email tidak valid (maks. 100 karakter).") }
             return
         }
-        if (password.isNotEmpty() && password.length < 8) {
-            _uiState.update { it.copy(errorMessage = "Password baru minimal 8 karakter.") }
+        if (password.isNotEmpty() && password.length !in 8..64) {
+            _uiState.update { it.copy(errorMessage = "Password baru harus 8 sampai 64 karakter.") }
             return
         }
         viewModelScope.launch {

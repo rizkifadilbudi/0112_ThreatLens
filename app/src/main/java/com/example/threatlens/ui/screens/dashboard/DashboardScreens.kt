@@ -1,5 +1,6 @@
 package com.example.threatlens.ui.screens.dashboard
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -7,19 +8,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.threatlens.model.UserSession
-import com.example.threatlens.ui.components.EmptyStateView
-import com.example.threatlens.ui.components.StatCard
-import com.example.threatlens.ui.components.StatusBadge
+import com.example.threatlens.ui.components.*
 import com.example.threatlens.ui.theme.*
 import com.example.threatlens.viewmodel.MasterViewModel
 import com.example.threatlens.viewmodel.ReportViewModel
@@ -44,175 +43,146 @@ fun UserHomeScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 24.dp)
+        modifier = Modifier
+            .fillMaxSize()
+            .background(SurfaceCanvas),
+        contentPadding = PaddingValues(bottom = 28.dp)
     ) {
+        // Editorial dark ink telemetry header (flat, no gradient)
         item {
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Brush.horizontalGradient(listOf(CyberNavyDark, CyberNavyPrimary)))
-                    .padding(20.dp)
+                    .background(InkPrimary)
+                    .padding(horizontal = 20.dp, vertical = 24.dp)
             ) {
-                Column {
-                    Text(
-                        text = "Halo, ${session.nama}",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "Pantau ancaman siber terverifikasi dan laporkan temuan Anda.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.85f)
-                    )
-                }
-            }
-        }
-
-        item {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "Ringkasan Pemantauan",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    StatCard(
-                        title = "Total Laporan",
-                        value = masterState.stats.totalReports.toString(),
-                        accentColor = CyberNavyPrimary,
-                        icon = Icons.Default.Description,
-                        modifier = Modifier.weight(1f)
-                    )
-                    StatCard(
-                        title = "Terverifikasi",
-                        value = masterState.stats.approvedReports.toString(),
-                        accentColor = StatusApproved,
-                        icon = Icons.Default.Verified,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    StatCard(
-                        title = "Menunggu",
-                        value = masterState.stats.pendingReports.toString(),
-                        accentColor = StatusPending,
-                        icon = Icons.Default.HourglassTop,
-                        modifier = Modifier.weight(1f)
-                    )
-                    StatCard(
-                        title = "Watchlist Aktif",
-                        value = masterState.stats.activeWatchlist.toString(),
-                        accentColor = StatusRejected,
-                        icon = Icons.Default.Warning,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(18.dp))
-                Text(
-                    text = "Akses Cepat",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    ElevatedButton(
-                        onClick = onOpenCreateReport,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Icon(Icons.Default.AddAlert, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Lapor", maxLines = 1)
-                    }
-                    OutlinedButton(
-                        onClick = onOpenNotesHistory,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Icon(Icons.Default.FactCheck, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Verifikasi", maxLines = 1)
-                    }
-                    OutlinedButton(
-                        onClick = onOpenSavedFiles,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Icon(Icons.Default.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Lokal", maxLines = 1)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Threat Watchlist Terbaru",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        text = "Halo, ${session.nama}",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
-                    TextButton(onClick = onOpenWatchlist) {
-                        Text("Lihat Semua")
+                    Spacer(modifier = Modifier.width(12.dp))
+                    ThreatLensBrandMark(size = 24.dp, tint = Color.White, accent = Color(0xFF38BDF8))
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Pantau indikator ancaman terverifikasi dan kirim laporan insiden keamanan siber.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFFCBD5E1)
+                )
+            }
+        }
+
+        // Compact action bar (sharp 6dp buttons, no card wrappers)
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(SurfacePaper)
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
+            ) {
+                Button(
+                    onClick = onOpenCreateReport,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = BrandIndigo, contentColor = Color.White),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                ) {
+                    Text("Buat Laporan Ancaman Baru", fontWeight = FontWeight.SemiBold)
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onOpenNotesHistory,
+                        shape = RoundedCornerShape(6.dp),
+                        border = BorderStroke(1.dp, OutlineSlate),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Riwayat Verifikasi", color = TextPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
                     }
+                    OutlinedButton(
+                        onClick = onOpenSavedFiles,
+                        shape = RoundedCornerShape(6.dp),
+                        border = BorderStroke(1.dp, OutlineSlate),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("File Lokal", color = TextPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                    }
+                }
+            }
+            HairlineDivider()
+        }
+
+        // Section Header: Threat Watchlist Ledger
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 12.dp, top = 22.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    SectionEyebrow(text = "KATALOG TERVERIFIKASI")
+                    Text(
+                        text = "Threat Watchlist Terbaru",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = TextPrimary
+                    )
+                }
+                TextButton(onClick = onOpenWatchlist) {
+                    Text("Semua", color = CyberNavyPrimary, fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = CyberNavyPrimary,
+                        modifier = Modifier.size(16.dp)
+                    )
                 }
             }
         }
 
         if (watchlistState.items.isEmpty() && !watchlistState.isLoading) {
             item {
-                EmptyStateView(message = "Belum ada entri Threat Watchlist terverifikasi.")
+                EmptyStateView(
+                    code = "WATCHLIST_EMPTY",
+                    message = "Belum ada entri Threat Watchlist terverifikasi."
+                )
             }
         } else {
-            items(watchlistState.items.take(5), key = { it.idWatchlist }) { item ->
-                Card(
+            items(watchlistState.items.take(6), key = { it.idWatchlist }) { item ->
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 5.dp)
-                        .clickable { onOpenWatchlist() },
-                    shape = RoundedCornerShape(12.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        .background(SurfacePaper)
+                        .clickable { onOpenWatchlist() }
+                        .padding(horizontal = 20.dp, vertical = 14.dp)
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = item.jenisIndikator,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = CyberNavyPrimary,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            StatusBadge(label = item.tingkatBahaya)
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = item.indikatorAncaman,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        SectionEyebrow(text = item.jenisIndikator, color = TextSecondary)
+                        StatusBadge(label = item.tingkatBahaya)
                     }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    IndicatorCodeLine(text = item.indikatorAncaman)
                 }
+                HairlineDivider()
             }
         }
     }
@@ -236,160 +206,158 @@ fun AdminDashboardScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 24.dp)
+        modifier = Modifier
+            .fillMaxSize()
+            .background(SurfaceCanvas),
+        contentPadding = PaddingValues(bottom = 28.dp)
     ) {
+        // Admin Moderation Console Header (flat dark ink)
         item {
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Brush.horizontalGradient(listOf(CyberNavyDark, CyberNavyPrimary)))
-                    .padding(20.dp)
+                    .background(InkPrimary)
+                    .padding(horizontal = 20.dp, vertical = 24.dp)
             ) {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "Dashboard Moderasi",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        StatusBadge(label = "ADMIN")
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "Selamat datang, ${session.nama}. Kelola verifikasi ancaman siber.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.85f)
-                    )
-                }
-            }
-        }
-
-        item {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    StatCard(
-                        title = "Perlu Moderasi",
-                        value = masterState.stats.pendingReports.toString(),
-                        accentColor = StatusPending,
-                        icon = Icons.Default.PendingActions,
-                        modifier = Modifier.weight(1f)
-                    )
-                    StatCard(
-                        title = "Disetujui",
-                        value = masterState.stats.approvedReports.toString(),
-                        accentColor = StatusApproved,
-                        icon = Icons.Default.CheckCircle,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    StatCard(
-                        title = "Watchlist Aktif",
-                        value = masterState.stats.activeWatchlist.toString(),
-                        accentColor = StatusRejected,
-                        icon = Icons.Default.GppMaybe,
-                        modifier = Modifier.weight(1f)
-                    )
-                    StatCard(
-                        title = "Total Pengguna",
-                        value = masterState.stats.totalUsers.toString(),
-                        accentColor = CyberNavyPrimary,
-                        icon = Icons.Default.Group,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-                OutlinedButton(
-                    onClick = onOpenNotesHistory,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Icon(Icons.Default.History, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Lihat & Kelola Riwayat Keterangan Verifikasi")
-                }
-
-                Spacer(modifier = Modifier.height(18.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Antrean Laporan Pending",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        text = "Dashboard Moderasi",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
-                    TextButton(onClick = onOpenAllReports) {
-                        Text("Semua Laporan")
-                    }
+                    StatusBadge(label = "ADMIN")
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = session.nama,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFF94A3B8)
+                )
+            }
+        }
+
+        // Quick Audit Bar
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(SurfacePaper)
+                    .clickable { onOpenNotesHistory() }
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    SectionEyebrow(text = "AUDIT LOG")
+                    Text(
+                        text = "Riwayat Keterangan Verifikasi",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = TextPrimary
+                    )
+                }
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = TextSecondary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            HairlineDivider()
+        }
+
+        // Pending Queue Header
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 12.dp, top = 22.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    SectionEyebrow(text = "ANTREAN TRIAGE")
+                    Text(
+                        text = "Laporan Menunggu Verifikasi",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = TextPrimary
+                    )
+                }
+                TextButton(onClick = onOpenAllReports) {
+                    Text("Semua", color = CyberNavyPrimary, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
 
         if (reportState.isLoading) {
             item {
-                Box(modifier = Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(strokeWidth = 2.dp, color = BrandIndigo)
                 }
             }
         } else if (reportState.reports.isEmpty()) {
             item {
-                EmptyStateView(message = "Tidak ada laporan pending saat ini.")
+                EmptyStateView(
+                    code = "QUEUE_CLEAR",
+                    message = "Tidak ada laporan pending yang menunggu moderasi."
+                )
             }
         } else {
-            items(reportState.reports.take(6), key = { it.idReport }) { report ->
-                Card(
+            items(reportState.reports.take(8), key = { it.idReport }) { report ->
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 5.dp)
-                        .clickable { onOpenReportDetail(report.idReport) },
-                    shape = RoundedCornerShape(12.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        .background(SurfacePaper)
+                        .clickable { onOpenReportDetail(report.idReport) }
+                        .height(IntrinsicSize.Min)
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
+                    // 3dp left status rail
+                    Box(
+                        modifier = Modifier
+                            .width(3.dp)
+                            .fillMaxHeight()
+                            .background(StatusPending)
+                    )
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 17.dp, vertical = 14.dp)
+                    ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = report.namaKategori ?: "Kategori",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = CyberNavyPrimary,
-                                fontWeight = FontWeight.SemiBold
+                            SectionEyebrow(
+                                text = "#${report.idReport} · ${report.namaKategori ?: "KATEGORI"}",
+                                color = CyberNavyPrimary
                             )
                             StatusBadge(label = report.status)
                         }
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = report.judul,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.titleMedium,
+                            color = TextPrimary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        Text(
-                            text = "Target: ${report.targetAncaman}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
-                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        IndicatorCodeLine(text = report.targetAncaman)
+                        Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = "Pelapor: ${report.pelaporNama ?: "-"}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondary
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextMuted
                         )
                     }
                 }
+                HairlineDivider()
             }
         }
     }

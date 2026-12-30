@@ -82,8 +82,23 @@ class ReportViewModel(private val repository: ThreatLensRepository) : ViewModel(
         deskripsi: String,
         evidenceUri: Uri?
     ) {
-        if (idCategory == null || judul.isBlank() || targetAncaman.isBlank() || deskripsi.isBlank()) {
+        val cleanJudul = judul.trim()
+        val cleanTarget = targetAncaman.trim()
+        val cleanDesc = deskripsi.trim()
+        if (idCategory == null || cleanJudul.isEmpty() || cleanTarget.isEmpty() || cleanDesc.isEmpty()) {
             _uiState.update { it.copy(errorMessage = "Kategori, judul, target ancaman, dan deskripsi wajib diisi.") }
+            return
+        }
+        if (cleanJudul.length !in 5..150) {
+            _uiState.update { it.copy(errorMessage = "Judul laporan harus 5 sampai 150 karakter.") }
+            return
+        }
+        if (cleanTarget.length !in 3..255) {
+            _uiState.update { it.copy(errorMessage = "Target ancaman harus 3 sampai 255 karakter.") }
+            return
+        }
+        if (cleanDesc.length !in 10..2000) {
+            _uiState.update { it.copy(errorMessage = "Deskripsi laporan harus 10 sampai 2000 karakter.") }
             return
         }
 
@@ -115,8 +130,19 @@ class ReportViewModel(private val repository: ThreatLensRepository) : ViewModel(
         deskripsi: String,
         keterangan: String?
     ) {
-        if (judul.isBlank() || targetAncaman.isBlank() || deskripsi.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Semua kolom laporan wajib diisi.") }
+        val cleanJudul = judul.trim()
+        val cleanTarget = targetAncaman.trim()
+        val cleanDesc = deskripsi.trim()
+        if (cleanJudul.length !in 5..150) {
+            _uiState.update { it.copy(errorMessage = "Judul laporan harus 5 sampai 150 karakter.") }
+            return
+        }
+        if (cleanTarget.length !in 3..255) {
+            _uiState.update { it.copy(errorMessage = "Target ancaman harus 3 sampai 255 karakter.") }
+            return
+        }
+        if (cleanDesc.length !in 10..2000) {
+            _uiState.update { it.copy(errorMessage = "Deskripsi laporan harus 10 sampai 2000 karakter.") }
             return
         }
         viewModelScope.launch {
@@ -149,8 +175,13 @@ class ReportViewModel(private val repository: ThreatLensRepository) : ViewModel(
         jenisIndikator: String,
         tingkatBahaya: String
     ) {
-        if (keterangan.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Keterangan verifikasi Admin wajib diisi.") }
+        val cleanKet = keterangan.trim()
+        if (cleanKet.length !in 5..1000) {
+            _uiState.update { it.copy(errorMessage = "Keterangan verifikasi Admin harus 5 sampai 1000 karakter.") }
+            return
+        }
+        if (addToWatchlist && jenisIndikator.trim().length !in 2..50) {
+            _uiState.update { it.copy(errorMessage = "Jenis indikator harus 2 sampai 50 karakter.") }
             return
         }
         viewModelScope.launch {
@@ -213,8 +244,8 @@ class ReportViewModel(private val repository: ThreatLensRepository) : ViewModel(
     }
 
     fun addReportNote(reportId: Int, keterangan: String, keputusan: String) {
-        if (keterangan.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Isi keterangan tidak boleh kosong.") }
+        if (keterangan.trim().length !in 5..1000) {
+            _uiState.update { it.copy(errorMessage = "Isi keterangan harus 5 sampai 1000 karakter.") }
             return
         }
         viewModelScope.launch {
@@ -232,8 +263,8 @@ class ReportViewModel(private val repository: ThreatLensRepository) : ViewModel(
     }
 
     fun updateReportNote(noteId: Int, reportId: Int?, keterangan: String, keputusan: String) {
-        if (keterangan.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Isi keterangan tidak boleh kosong.") }
+        if (keterangan.trim().length !in 5..1000) {
+            _uiState.update { it.copy(errorMessage = "Isi keterangan harus 5 sampai 1000 karakter.") }
             return
         }
         viewModelScope.launch {

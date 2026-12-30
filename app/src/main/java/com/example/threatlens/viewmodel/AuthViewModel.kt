@@ -38,8 +38,12 @@ class AuthViewModel(private val repository: ThreatLensRepository) : ViewModel() 
             _uiState.update { it.copy(errorMessage = "Email dan password tidak boleh kosong.") }
             return
         }
-        if (!Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
-            _uiState.update { it.copy(errorMessage = "Format email tidak valid.") }
+        if (cleanEmail.length > 100 || !Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+            _uiState.update { it.copy(errorMessage = "Format email tidak valid (maks. 100 karakter).") }
+            return
+        }
+        if (password.length > 64) {
+            _uiState.update { it.copy(errorMessage = "Password maksimal 64 karakter.") }
             return
         }
 
@@ -67,12 +71,16 @@ class AuthViewModel(private val repository: ThreatLensRepository) : ViewModel() 
             _uiState.update { it.copy(errorMessage = "Semua kolom wajib diisi.") }
             return
         }
-        if (!Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
-            _uiState.update { it.copy(errorMessage = "Format email tidak valid.") }
+        if (cleanNama.length !in 3..100) {
+            _uiState.update { it.copy(errorMessage = "Nama harus terdiri dari 3 sampai 100 karakter.") }
             return
         }
-        if (password.length < 8) {
-            _uiState.update { it.copy(errorMessage = "Password minimal 8 karakter.") }
+        if (cleanEmail.length > 100 || !Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+            _uiState.update { it.copy(errorMessage = "Format email tidak valid (maks. 100 karakter).") }
+            return
+        }
+        if (password.length !in 8..64) {
+            _uiState.update { it.copy(errorMessage = "Password harus terdiri dari 8 sampai 64 karakter.") }
             return
         }
         if (password != confirmPassword) {
