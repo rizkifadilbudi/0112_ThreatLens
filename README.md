@@ -12,3 +12,11 @@ Aplikasi mobile Android **ThreatLens** (Platform Pelaporan dan Pemantauan Ancama
 ### Week 1
 - Inisialisasi proyek Android Jetpack Compose, Version Catalog, dan tema Material 3 Cyber Navy.
 - Pembuatan model DTO API, DataStore TokenManager, LocalFileStorage, RetrofitClient (JWT auto-refresh), Repository, dan AuthViewModel.
+
+## Cara Menjalankan Aplikasi
+1. Pastikan server backend **0112_API_ThreatLens** sudah berjalan di port `3000`.
+2. Buka folder proyek ini di **Android Studio** dan lakukan **Sync Project with Gradle Files**.
+3. Atur `BASE_URL` pada `app/build.gradle.kts`:
+   - Emulator Android: `http://10.0.2.2:3000/` (default)
+   - Perangkat Fisik (Wi-Fi yang sama): `http://<IP-LOKAL-PC>:3000/`
+4. Jalankan **Build -> Make Project** (`Ctrl + F9`) lalu **Run** pada perangkat Android (minimal API 24).
