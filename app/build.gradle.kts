@@ -18,7 +18,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Default Android Emulator localhost mapping to host machine port 3000
-        buildConfigField("String", "BASE_URL", "\"http://localhost:3000/\"")
+        buildConfigField("String", "BASE_URL", "\"https://0112apithreatlens.vercel.app/\"")
     }
 
     buildTypes {
