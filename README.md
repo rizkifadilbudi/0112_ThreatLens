@@ -20,3 +20,8 @@ Aplikasi mobile Android **ThreatLens** (Platform Pelaporan dan Pemantauan Ancama
    - Emulator Android: `http://10.0.2.2:3000/` (default)
    - Perangkat Fisik (Wi-Fi yang sama): `http://<IP-LOKAL-PC>:3000/`
 4. Jalankan **Build -> Make Project** (`Ctrl + F9`) lalu **Run** pada perangkat Android (minimal API 24).
+
+### Week 2
+- Implementasi ReportViewModel, WatchlistViewModel, dan MasterViewModel.
+- Pembangunan seluruh layar Jetpack Compose untuk User & Admin (Auth, Dashboard, Laporan, Moderasi, Watchlist, File Tersimpan, Kelola Master, Profil).
+- Integrasi Navigation Compose berbasis peran (Role-Based Bottom Navigation Bar) dan konfirmasi logout aman.
